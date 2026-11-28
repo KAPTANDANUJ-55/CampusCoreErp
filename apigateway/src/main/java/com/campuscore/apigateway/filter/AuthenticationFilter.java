@@ -32,18 +32,24 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 
         String path = req.getRequestURI();
 
-        // Checkpoint 1: Login/Register ko bina token check ke jaane do
+
         if (path.startsWith("/api/auth")) {
             chain.doFilter(req, res);
             return;
         }
+        if (path.startsWith("/api/auth/")
+                || path.startsWith("/oauth2/")
+                || path.startsWith("/login/oauth2/")) {
+            chain.doFilter(req, res);
+            return;
+        }
 
-        // Checkpoint 2: Bearer token nikaalo aur verify karo
         String header = req.getHeader("Authorization");
         if (header == null || !header.startsWith("Bearer ")) {
             sendError(res, 401, "MISSING_TOKEN", "Authorization Bearer token missing.");
             return;
         }
+
 
         Claims claims;
         try {
@@ -65,7 +71,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Checkpoint 4: Verified headers attach karke downstream service ko bhejo
+
         HttpServletRequest wrapped = new HttpServletRequestWrapper(req) {
             @Override
             public String getHeader(String name) {
@@ -82,18 +88,18 @@ public class AuthenticationFilter extends OncePerRequestFilter {
     private boolean hasAccess(String path, String method, String role) {
         if ("ROLE_PRINCIPAL".equals(role)) return true;
 
-        // Admin routes -> Sirf Teacher ya HOD
+
         if (path.startsWith("/api/v1/admin")) {
-            return List.of("ROLE_TEACHER", "ROLE_HOD").contains(role);
+            return List.of("ROLE_TEACHER", "ROLE_HOD","ROLE_STAFF").contains(role);
         }
 
-        // Marks ya Attendance create/update/delete -> Sirf Teacher ya HOD
+
         if ((path.startsWith("/api/v1/marks") || path.startsWith("/api/v1/attendance"))
                 && !method.equalsIgnoreCase("GET")) {
-            return List.of("ROLE_TEACHER", "ROLE_HOD").contains(role);
+            return List.of("ROLE_TEACHER","ROLE_STAFF", "ROLE_HOD").contains(role);
         }
 
-        // Baaki GET requests -> Sab logged-in users allowed
+
         return method.equalsIgnoreCase("GET");
     }
 

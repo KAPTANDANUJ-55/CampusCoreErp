@@ -24,8 +24,8 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()  // preflight
-                .requestMatchers("/api/auth/**").permitAll()             // login/register
-                .anyRequest().permitAll());   // abhi ke liye; baad me JWT filter lagayenge
+                .requestMatchers("/api/auth/**","/oauth2/**","/login/oauth2/**").permitAll()             // login/register
+                .anyRequest().permitAll());
         return http.build();
     }
 

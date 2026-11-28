@@ -56,29 +56,24 @@ public class AttendanceService {
     public List<StudentAttendance> markAttendanceAtOnce(List<StudentAttendance> records){
         LocalTime cutoffTime = LocalTime.of(11, 15);
         LocalTime currentTime = LocalTime.now();
-          records.forEach(record->{
-              if(record.getLectureDate()==null){
-                  record.setLectureDate(LocalDate.now());
-              }
-              if(record.getLectureDate()!=null && record.getStatus()==null){
-                  record.setStatus(AttendanceStatus.PRESENT);
-              }
 
-              if(record.getStatus()==null){
-                  if(currentTime.isAfter(cutoffTime)){
-                      record.setStatus(AttendanceStatus.LATE);
-                  }
-                  else {
-                      record.setStatus(AttendanceStatus.PRESENT);
-                  }
-              }
-              else{
-                  record.setStatus(AttendanceStatus.ABSENT);
-              }
-          });
+        records.forEach(record->{
+            if(record.getLectureDate()==null){
+                record.setLectureDate(LocalDate.now());
+            }
 
-          List<StudentAttendance> attendance = records;
-          return studentRepo.saveAll(attendance);
+            if(record.getStatus()==null){
+                if(currentTime.isAfter(cutoffTime)){
+                    record.setStatus(AttendanceStatus.LATE);
+                }
+                else {
+                    record.setStatus(AttendanceStatus.PRESENT);
+                }
+            }
+        });
+
+        List<StudentAttendance> attendance = records;
+        return studentRepo.saveAll(attendance);
     }
 
 
