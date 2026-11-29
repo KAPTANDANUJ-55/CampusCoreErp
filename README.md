@@ -1,4 +1,4 @@
-# College Erp System - Cloud-Native Academic & Institute Management System
+# 🧑‍💻🧑‍💻 College Erp System - Cloud-Native Academic & Institute Management System
 **CampusCore** is production grade system , microservice based system which uses enterprise level security system, stateless authentication and scalability
 Designed around decoupled **Spring Boot** microservices, **Spring Cloud Gateway**, and **Netflix Eureka**, CampusCore eliminates single-point-of-failure bottlenecks while enforcing strict cryptographic security (`RS256` JWT) and role-based access control across every request.
 
