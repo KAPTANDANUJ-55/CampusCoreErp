@@ -1,5 +1,6 @@
 package com.campuscore.attendance.service;
 
+import com.campuscore.attendance.dto.FixStudentAttendanceProjection;
 import com.campuscore.attendance.dto.StudentSummaryDto;
 import com.campuscore.attendance.entity.StaffAttendance;
 import com.campuscore.attendance.entity.StudentAttendance;
@@ -78,10 +79,15 @@ public class AttendanceService {
 
 
     public List<StudentSummaryDto> getAllDefaulters(){
-        Map<String,List<StudentAttendance>> byStudent = studentRepo.findAll().stream()
-                .collect(Collectors.groupingBy(StudentAttendance::getStudentEnrollment));
-        return byStudent.entrySet().stream()
-                .map(entry -> buildSummary(entry.getKey(), entry.getValue()))
+//        Map<String,List<StudentAttendance>> byStudent = studentRepo.findAll().stream()
+//                .collect(Collectors.groupingBy(StudentAttendance::getStudentEnrollment));
+//        return byStudent.entrySet().stream()
+//                .map(entry -> buildSummary(entry.getKey(), entry.getValue()))
+//                .filter(StudentSummaryDto::isDefaulter)
+//                .toList();
+
+        return studentRepo.getAllStudentSummaries().stream()
+                .map(this::buildSummary)
                 .filter(StudentSummaryDto::isDefaulter)
                 .toList();
     }
@@ -89,6 +95,27 @@ public class AttendanceService {
     public StudentSummaryDto getStudentSummary(String enrollment) {
         List<StudentAttendance> all = studentRepo.findByStudentEnrollment(enrollment);
         return buildSummary(enrollment, all);
+    }
+
+    public StudentSummaryDto buildSummary(FixStudentAttendanceProjection p) {
+        long total = p.getTotalLectures() != null ? p.getTotalLectures() : 0L;
+        long attended = p.getAttendedLectures() != null ? p.getAttendedLectures() : 0L;
+        long absent = p.getAbsentLectures() != null ? p.getAbsentLectures() : 0L;
+        long onLeave = p.getLeaveLectures() != null ? p.getLeaveLectures() : 0L;
+
+        double percentage = total == 0 ? 0.0 : Math.round(((attended * 100.0) / total) * 100.0) / 100.0;
+        String studentName = (p.getStudentName() == null || p.getStudentName().isBlank()) ? "Unknown" : p.getStudentName();
+
+        return StudentSummaryDto.builder()
+                .enrollmentNo(p.getEnrollmentNo())
+                .studentName(studentName)
+                .totalLectures(total)
+                .attendedLectures(attended)
+                .absentLectures(absent)
+                .leaveLectures(onLeave)
+                .percentage(percentage)
+                .defaulter(percentage < 75.0)
+                .build();
     }
 
    public StudentSummaryDto buildSummary(String enrollmentNo , List<StudentAttendance> records){
