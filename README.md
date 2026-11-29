@@ -10,7 +10,7 @@ Designed around decoupled **Spring Boot** microservices, **Spring Cloud Gateway*
 * **High-Availability Microservices Topology:** Independent services (`Auth`, `Attendance`, `Marks`) dynamically registered and load-balanced (`lb://`) via Netflix Eureka.
 * **Database-Level Aggregation & Scale:** Indexed SQL `GROUP BY` projections keep memory footprint constant (`O(1)`) even across hundreds of thousands of lecture records.
 
-  
+
   ### Tech Stack
   * **Backend** Java , SpringBoot, Spring Cloud Gateway , Eureka ,Spring Security(`RS256` JWT), Spring Data JPA , Open Feign
   * **Frontend:** React, Vite, Responsive CSS (`320px–1440px`)
