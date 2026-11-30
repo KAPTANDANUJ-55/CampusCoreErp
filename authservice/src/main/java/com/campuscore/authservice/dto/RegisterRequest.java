@@ -2,9 +2,7 @@ package com.campuscore.authservice.dto;
 
 
 import com.campuscore.authservice.entity.Role;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 @Data
@@ -21,4 +19,8 @@ public class RegisterRequest {
 //    private Role role;
     @NotBlank
     private String department;
+    @NotNull(message = "Semester is required")
+    @Min(value = 1, message = "Semester must be at least 1")
+    @Max(value = 8, message = "Semester must be at most 8")
+    private Integer semester;
 }

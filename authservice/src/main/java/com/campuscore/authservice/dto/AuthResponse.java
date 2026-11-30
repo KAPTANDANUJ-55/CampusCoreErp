@@ -16,6 +16,7 @@ public class AuthResponse implements LoginResponse,RegisterResponse {
     private String fullName;
     private Role role;
     private String department;
+    private Integer semester;
 
     @Override
     public String getMessage() {

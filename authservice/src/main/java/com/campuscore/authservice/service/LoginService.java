@@ -45,7 +45,7 @@ public class LoginService {
                .token(token)
                .userId(user.getUserId())
                .fullName(user.getFullName())
-               .role(user.getRole())
+               .role(user.getRole()).semester(user.getSemester())
                .department(user.getDepartment())
                .build();
 

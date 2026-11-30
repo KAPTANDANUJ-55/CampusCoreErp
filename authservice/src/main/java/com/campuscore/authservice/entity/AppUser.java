@@ -39,4 +39,6 @@ public class AppUser {
 
     private boolean isActive =  false;
 
+    private Integer semester;
+
 }

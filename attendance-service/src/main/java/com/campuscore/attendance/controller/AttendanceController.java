@@ -1,5 +1,7 @@
 package com.campuscore.attendance.controller;
 
+import com.campuscore.attendance.client.NotificationClient;
+import com.campuscore.attendance.dto.DefaulterAlertRequest;
 import com.campuscore.attendance.dto.StudentSummaryDto;
 import com.campuscore.attendance.entity.StaffAttendance;
 import com.campuscore.attendance.entity.StudentAttendance;
@@ -10,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/attendance")
@@ -17,6 +20,7 @@ import java.util.List;
 public class AttendanceController {
 
     private final AttendanceService service;
+    private final NotificationClient notificationClient;
     @org.springframework.beans.factory.annotation.Value("${server.port}")
     private String serverPort;
     @PostMapping("/staff/punch-in")
@@ -46,8 +50,26 @@ public class AttendanceController {
     public ResponseEntity<List<StudentSummaryDto>> getDefaulters() {
         return ResponseEntity.ok(service.getAllDefaulters());
     }
-        @GetMapping("/info")
-    public ResponseEntity<String> getInfoOfInstanceRunning(){
-        return ResponseEntity.ok("Handled By Attendance Service Running On Port: "+serverPort);
+    @GetMapping("/info")
+    public ResponseEntity<String> getInfoOfInstanceRunning() {
+            return ResponseEntity.ok("Handled By Attendance Service Running On Port: " + serverPort);
+        }
+    @PostMapping("/notify-defaulters")
+    public ResponseEntity<Map<String, Object>> notifyDefaulters(
+            @RequestBody List<DefaulterAlertRequest> defaulters) {
+
+        int queuedCount = 0;
+        for (DefaulterAlertRequest req : defaulters) {
+            if (req.email() != null && !req.email().isBlank()) {
+                notificationClient.sendDefaulterAlert(req);
+                queuedCount++;
+            }
+        }
+        return ResponseEntity.ok(Map.of(
+                "status", "DISPATCHED",
+                "queuedCount", queuedCount
+        ));
     }
+
+
 }
